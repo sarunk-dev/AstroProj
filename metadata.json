@@ -1,0 +1,6 @@
+{
+  "name": "Telugu Panchangam Poster & Social Automation",
+  "description": "Automated Telugu Panchangam graphic generator, image template overlay tool, batch poster renderer, and Meta (Facebook & Instagram) post scheduler and automation guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
