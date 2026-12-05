@@ -222,11 +222,27 @@ export const HorizontalPosterEditor: React.FC<HorizontalPosterEditorProps> = ({
     img.src = imageUrl;
   };
 
-  // Re-render canvas whenever record, config or image changes
+  // Re-render canvas whenever record, config or image changes (and once Ramaraja font loads)
   useEffect(() => {
     if (canvasRef.current && currentRecord) {
       renderHorizontalPanchangamToCanvas(canvasRef.current, currentRecord, templateConfig, templateImage);
     }
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts) {
+      Promise.all([
+        document.fonts.load('700 39px "Ramaraja"'),
+        document.fonts.ready
+      ])
+        .then(() => {
+          if (!cancelled && canvasRef.current && currentRecord) {
+            renderHorizontalPanchangamToCanvas(canvasRef.current, currentRecord, templateConfig, templateImage);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
   }, [currentRecord, templateConfig, templateImage]);
 
   // Save positions & settings to localStorage

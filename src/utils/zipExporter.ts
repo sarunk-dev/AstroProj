@@ -3,6 +3,15 @@ import { PanchangamRecord, TemplateConfig } from '../types';
 import { renderPanchangamToCanvas, exportCanvasAsBlob, getTemplateImage } from './canvasRenderer';
 import { renderHorizontalPanchangamToCanvas, exportHorizontalCanvasAsBlob, getHorizontalTemplateImage } from './horizontalCanvasRenderer';
 
+async function ensurePosterFontsReady(): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts) return;
+  await Promise.all([
+    document.fonts.load('700 34px "Ramaraja"'),
+    document.fonts.load('700 39px "Ramaraja"'),
+    document.fonts.ready
+  ]).catch(() => {});
+}
+
 /**
  * Bulk renders all Panchangam records onto canvases and zips them into a downloadable ZIP file.
  */
@@ -11,6 +20,7 @@ export async function generateAllPostersZip(
   config: TemplateConfig,
   onProgress?: (current: number, total: number) => void
 ): Promise<Blob> {
+  await ensurePosterFontsReady();
   const zip = new JSZip();
   const folder = zip.folder('Telugu_Panchangam_Posters');
 
@@ -47,6 +57,7 @@ export async function generateAllHorizontalPostersZip(
   config: TemplateConfig,
   onProgress?: (current: number, total: number) => void
 ): Promise<Blob> {
+  await ensurePosterFontsReady();
   const zip = new JSZip();
   const folder = zip.folder('Horizontal_Panchangam_16x9');
 

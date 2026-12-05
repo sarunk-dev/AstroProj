@@ -128,9 +128,9 @@ export function renderPanchangamToCanvas(
     roundRect(ctx, pillX, pillY, pillW, pillH, 23, true, false);
   }
 
-  // Render Date Text: White bold with drop shadow
+  // Render Date Text: White bold with drop shadow using Ramaraja
   const dateText = `${record.displayDate} - ${record.weekday}`;
-  ctx.font = `bold ${config.dateFontSize || 34}px Ramabhadra, 'Noto Sans Telugu', sans-serif`;
+  ctx.font = `700 ${config.dateFontSize || 34}px 'Ramaraja', Ramabhadra, 'Noto Sans Telugu', sans-serif`;
   ctx.fillStyle = config.dateHeaderFontColor || '#FFFFFF';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

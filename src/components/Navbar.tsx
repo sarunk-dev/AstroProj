@@ -11,21 +11,26 @@ import {
   ChevronRight,
   FileSpreadsheet,
   Monitor,
-  Github
+  Github,
+  Star
 } from 'lucide-react';
 
+export type NavTab = 'editor' | 'horizontal' | 'tarabalam' | 'table' | 'ai' | 'social' | 'automation';
+
 interface NavbarProps {
-  activeTab: 'editor' | 'horizontal' | 'table' | 'ai' | 'social' | 'automation';
-  setActiveTab: (tab: 'editor' | 'horizontal' | 'table' | 'ai' | 'social' | 'automation') => void;
+  activeTab: NavTab;
+  setActiveTab: (tab: NavTab) => void;
   recordCount: number;
   onBulkDownloadZip: () => void;
+  onExportTarabalamZip?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
   recordCount,
-  onBulkDownloadZip
+  onBulkDownloadZip,
+  onExportTarabalamZip
 }) => {
   return (
     <header className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-md">
@@ -93,6 +98,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="bg-amber-500/20 text-amber-300 text-[9px] px-1.5 py-0.2 rounded font-mono font-bold">
                 16:9 HD
               </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('tarabalam')}
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'tarabalam'
+                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 ring-1 ring-amber-400/50'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+              }`}
+            >
+              <Star className="w-3.5 h-3.5 text-amber-400" />
+              Tarabalam Poster
             </button>
 
             <button
@@ -169,14 +186,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>Month Data</span>
             </button>
 
-            <button
-              onClick={onBulkDownloadZip}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition-all shadow-sm shadow-indigo-600/20 border border-indigo-500/40"
-              title="Download all Vertical & Horizontal Telugu posters as separate ZIP files"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download All</span> <span className="bg-indigo-800 px-1.5 py-0.5 rounded text-[10px] font-mono">ZIP</span>
-            </button>
+            {activeTab === 'tarabalam' && onExportTarabalamZip ? (
+              <button
+                onClick={onExportTarabalamZip}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-bold transition-all shadow-sm shadow-amber-500/20 border border-amber-400/50"
+                title="Export all Tarabalam posters for this month as an independent ZIP archive"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export Tarabalam</span> <span className="bg-amber-700/30 px-1.5 py-0.5 rounded text-[10px] font-mono">ZIP</span>
+              </button>
+            ) : (
+              <button
+                onClick={onBulkDownloadZip}
+                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition-all shadow-sm shadow-indigo-600/20 border border-indigo-500/40"
+                title="Download all Vertical & Horizontal Telugu posters as separate ZIP files"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download All</span> <span className="bg-indigo-800 px-1.5 py-0.5 rounded text-[10px] font-mono">ZIP</span>
+              </button>
+            )}
           </div>
 
         </div>
@@ -199,6 +227,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           }`}
         >
           🖥️ Horizontal 16:9
+        </button>
+        <button
+          onClick={() => setActiveTab('tarabalam')}
+          className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
+            activeTab === 'tarabalam' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400'
+          }`}
+        >
+          ⭐ Tarabalam
         </button>
         <button
           onClick={() => setActiveTab('table')}

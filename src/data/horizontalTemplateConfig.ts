@@ -2,7 +2,7 @@ import { DraggableFieldId, FieldPosition, TemplateConfig, TemplatePreset } from 
 
 export const DEFAULT_HORIZONTAL_FIELD_POSITIONS: Record<DraggableFieldId, FieldPosition> = {
   // Top Maroon Banner Plaque (Centered at X = 960)
-  dateHeader: { x: 960, y: 316 },
+  dateHeader: { x: 960, y: 319 },
   // Subheader positioned right above the plaque
   subHeader: { x: 960, y: 236 },
 

@@ -505,9 +505,9 @@ export function renderHorizontalPanchangamToCanvas(
   ctx.fillText(subText, subPos.x, subPos.y);
 
   // Date Header (Inside Top Maroon Plaque)
-  const datePos = config.fieldPositions?.dateHeader || { x: 960, y: 316 };
+  const datePos = config.fieldPositions?.dateHeader || { x: 960, y: 319 };
   const dateText = `${record.displayDate} - ${record.weekday}`;
-  ctx.font = `bold ${config.dateFontSize || 39}px 'Noto Sans Telugu', 'Ramabhadra', sans-serif`;
+  ctx.font = `700 ${config.dateFontSize || 39}px 'Ramaraja', 'Noto Sans Telugu', 'Ramabhadra', sans-serif`;
   ctx.fillStyle = config.dateHeaderFontColor || '#ffffff';
   ctx.fillText(dateText, datePos.x, datePos.y);
   ctx.restore();

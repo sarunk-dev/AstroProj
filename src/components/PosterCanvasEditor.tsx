@@ -255,11 +255,27 @@ export const PosterCanvasEditor: React.FC<PosterCanvasEditorProps> = ({
     setIsDraggingOver(false);
   };
 
-  // Re-render Canvas whenever record, templateConfig, or templateImage changes
+  // Re-render Canvas whenever record, templateConfig, or templateImage changes (and once Ramaraja font loads)
   useEffect(() => {
     if (canvasRef.current && currentRecord) {
       renderPanchangamToCanvas(canvasRef.current, currentRecord, templateConfig, templateImage);
     }
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts) {
+      Promise.all([
+        document.fonts.load('700 34px "Ramaraja"'),
+        document.fonts.ready
+      ])
+        .then(() => {
+          if (!cancelled && canvasRef.current && currentRecord) {
+            renderPanchangamToCanvas(canvasRef.current, currentRecord, templateConfig, templateImage);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
   }, [currentRecord, templateConfig, templateImage]);
 
   // Global mouse & touch listeners for real-time box dragging

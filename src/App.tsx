@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Navbar } from './components/Navbar';
+import { Navbar, NavTab } from './components/Navbar';
 import { PosterCanvasEditor } from './components/PosterCanvasEditor';
 import { HorizontalPosterEditor } from './components/HorizontalPosterEditor';
+import { TarabalamPosterView } from './components/TarabalamPosterView';
 import { PanchangamDataTable } from './components/PanchangamDataTable';
 import { AiExtractorModal } from './components/AiExtractorModal';
 import { SocialCaptionStudio } from './components/SocialCaptionStudio';
@@ -12,12 +13,13 @@ import { PanchangamRecord, TemplateConfig, SocialConfig } from './types';
 import { DEFAULT_TEMPLATE_CONFIG, DEFAULT_SOCIAL_CONFIG } from './data/samplePanchangam';
 import { DEFAULT_HORIZONTAL_TEMPLATE_CONFIG, DEFAULT_HORIZONTAL_FIELD_POSITIONS } from './data/horizontalTemplateConfig';
 import { generateAllPostersZip, generateAllHorizontalPostersZip } from './utils/zipExporter';
+import { DEFAULT_TARABALAM_TEMPLATE_URL, exportTarabalamMonthZip } from './utils/tarabalamExporter';
 import { DEFAULT_COORDINATES } from './utils/astronomy';
 import { generateMonthlyPanchangam, PanchangLocation } from './utils/panchangCalculations';
 import { Loader2, Github, ExternalLink } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'editor' | 'horizontal' | 'table' | 'ai' | 'social' | 'automation'>('editor');
+  const [activeTab, setActiveTab] = useState<NavTab>('editor');
 
   const initialNow = new Date();
   const [calcYear, setCalcYear] = useState<number>(initialNow.getFullYear());
@@ -141,6 +143,14 @@ export default function App() {
 
   const [socialConfig, setSocialConfig] = useState<SocialConfig>(DEFAULT_SOCIAL_CONFIG);
 
+  const [tarabalamTemplateUrl, setTarabalamTemplateUrl] = useState<string>(() => {
+    try {
+      return localStorage.getItem('panchangam_tarabalam_template_png') || DEFAULT_TARABALAM_TEMPLATE_URL;
+    } catch {
+      return DEFAULT_TARABALAM_TEMPLATE_URL;
+    }
+  });
+
   // Modals
   const [showMetaModal, setShowMetaModal] = useState<boolean>(false);
 
@@ -205,6 +215,31 @@ export default function App() {
     }
   };
 
+  // Independent Tarabalam ZIP Download (does not touch Panchangam exports)
+  const handleExportTarabalamZip = async () => {
+    if (records.length === 0) return;
+    setZipping(true);
+    setZipProgress({ current: 0, total: records.length, label: 'Tarabalam (2235×1583)' });
+
+    try {
+      await exportTarabalamMonthZip(
+        records,
+        calcLocation,
+        calcYear,
+        calcMonth,
+        (curr, tot) => {
+          setZipProgress({ current: curr, total: tot, label: 'Tarabalam (2235×1583)' });
+        },
+        tarabalamTemplateUrl
+      );
+    } catch (err) {
+      console.error('Tarabalam ZIP generation error:', err);
+    } finally {
+      setZipping(false);
+      setZipProgress(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-600 selection:text-white">
       
@@ -214,6 +249,7 @@ export default function App() {
         setActiveTab={setActiveTab}
         recordCount={records.length}
         onBulkDownloadZip={handleBulkDownloadZip}
+        onExportTarabalamZip={handleExportTarabalamZip}
       />
 
       {/* Main Workspace Body */}
@@ -255,6 +291,20 @@ export default function App() {
               }}
             />
           </div>
+        )}
+
+        {activeTab === 'tarabalam' && (
+          <TarabalamPosterView
+            records={records}
+            selectedIndex={selectedIndex}
+            setSelectedIndex={setSelectedIndex}
+            calcYear={calcYear}
+            calcMonth={calcMonth}
+            calcLocation={calcLocation}
+            onAutoGenerateMonth={handleAutoGenerateMonth}
+            templateUrl={tarabalamTemplateUrl}
+            onTemplateUrlChange={setTarabalamTemplateUrl}
+          />
         )}
 
         {activeTab === 'table' && (
@@ -315,7 +365,9 @@ export default function App() {
               Rendering {zipProgress.label} posters ({zipProgress.current} / {zipProgress.total})...
             </div>
             <div className="text-[10px] text-slate-400">
-              Both Vertical &amp; Horizontal ZIP archives will download separately.
+              {zipProgress.label.includes('Tarabalam')
+                ? 'Tarabalam ZIP archive will download automatically upon completion.'
+                : 'Both Vertical & Horizontal ZIP archives will download separately.'}
             </div>
           </div>
         </div>
