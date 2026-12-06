@@ -159,13 +159,11 @@ export function renderPanchangamToCanvas(
   const labelValueSpacing = config.labelValueSpacing !== undefined ? config.labelValueSpacing : 36;
   const isHorizontal = config.labelValueLayout === 'horizontal';
 
-  // Helper to extract lines for edge case multi-fields
+  // Helper to extract lines for edge case multi-fields (uniformly across all fields including Tithi)
   const getItemLines = (id: string, rawVal: string): string[] => {
-    // Tithi is always 1 line only
-    if (id === 'tithi') {
-      return [rawVal ? rawVal.trim() : ''];
+    if (id === 'tithi' && record.tithiList && record.tithiList.length > 0) {
+      return record.tithiList;
     }
-
     if (id === 'nakshatram' && record.nakshatramList && record.nakshatramList.length > 0) {
       return record.nakshatramList;
     }
@@ -237,6 +235,22 @@ export function renderPanchangamToCanvas(
     }
   ];
 
+  const drawFittedLine = (
+    text: string,
+    xPos: number,
+    yPos: number,
+    baseSize: number,
+    maxW: number
+  ) => {
+    let size = baseSize;
+    ctx.font = `bold ${size}px 'Noto Sans Telugu', sans-serif`;
+    while (size > 13 && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = `bold ${size}px 'Noto Sans Telugu', sans-serif`;
+    }
+    ctx.fillText(text, xPos, yPos);
+  };
+
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
@@ -258,7 +272,7 @@ export function renderPanchangamToCanvas(
       lineSpacing = 26; // Ample spacing so Telugu diacritics and sub-consonants never overlap
       yOffset = -15;
     } else if (lineCount === 2) {
-      // 2 Lines (e.g. Nakshatram 1 & 2, Yogam 1 & 2, Durmuhurtham 1 & 2, Varjyam 1 & 2)
+      // 2 Lines (e.g. Tithi 1 & 2, Nakshatram 1 & 2, Yogam 1 & 2, Durmuhurtham 1 & 2, Varjyam 1 & 2)
       effectiveFontSize = Math.max(15, (config.valueFontSize || 25) - 3);
       lineSpacing = 28; // Increased further so upper matras and bottom sub-letters have zero overlap
       yOffset = -9;
@@ -269,15 +283,12 @@ export function renderPanchangamToCanvas(
       yOffset = 0;
     }
 
-    const itemValueFont = `bold ${effectiveFontSize}px 'Noto Sans Telugu', sans-serif`;
-
     if (showLabels) {
       // Draw Label
       ctx.font = labelFont;
       ctx.fillStyle = labelColor;
       ctx.fillText(item.label, x, y);
 
-      ctx.font = itemValueFont;
       ctx.fillStyle = valueColor;
 
       if (isHorizontal) {
@@ -285,22 +296,24 @@ export function renderPanchangamToCanvas(
         const labelWidth = ctx.measureText(item.label).width;
         const valX = x + labelWidth + labelValueSpacing;
         const startY = y + yOffset * 0.5;
+        const maxW = Math.max(120, 485 - valX);
 
         lines.forEach((lineText, lineIdx) => {
-          ctx.fillText(lineText, valX, startY + lineIdx * lineSpacing);
+          drawFittedLine(lineText, valX, startY + lineIdx * lineSpacing, effectiveFontSize, maxW);
         });
       } else {
         // Vertical: value below label with slightly adjusted startY to fit
         const startY = y + labelValueSpacing + yOffset;
+        const maxW = Math.max(150, 485 - x);
 
         lines.forEach((lineText, lineIdx) => {
-          ctx.fillText(lineText, x, startY + lineIdx * lineSpacing);
+          drawFittedLine(lineText, x, startY + lineIdx * lineSpacing, effectiveFontSize, maxW);
         });
       }
     } else {
       // Value only
-      ctx.font = itemValueFont;
       ctx.fillStyle = valueColor;
+      const maxW = Math.max(150, 485 - x);
 
       let startY = y;
       if (lineCount === 2) {
@@ -310,7 +323,7 @@ export function renderPanchangamToCanvas(
       }
 
       lines.forEach((lineText, lineIdx) => {
-        ctx.fillText(lineText, x, startY + lineIdx * lineSpacing);
+        drawFittedLine(lineText, x, startY + lineIdx * lineSpacing, effectiveFontSize, maxW);
       });
     }
   });
@@ -401,7 +414,6 @@ export function renderPanchangamToCanvas(
       ctx.fillStyle = labelColor;
       ctx.fillText(item.label, x, y);
 
-      ctx.font = itemValueFont;
       ctx.fillStyle = valueColor;
 
       if (isHorizontal) {
@@ -409,21 +421,23 @@ export function renderPanchangamToCanvas(
         const labelWidth = ctx.measureText(item.label).width;
         const valX = x + labelWidth + labelValueSpacing;
         const startY = y + yOffset * 0.5;
+        const maxW = Math.max(120, width - valX - 28);
 
         lines.forEach((lineText, lineIdx) => {
-          ctx.fillText(lineText, valX, startY + lineIdx * lineSpacing);
+          drawFittedLine(lineText, valX, startY + lineIdx * lineSpacing, effectiveFontSize, maxW);
         });
       } else {
         // Vertical: value below label with slightly adjusted startY to fit
         const startY = y + labelValueSpacing + yOffset;
+        const maxW = Math.max(150, width - x - 28);
 
         lines.forEach((lineText, lineIdx) => {
-          ctx.fillText(lineText, x, startY + lineIdx * lineSpacing);
+          drawFittedLine(lineText, x, startY + lineIdx * lineSpacing, effectiveFontSize, maxW);
         });
       }
     } else {
-      ctx.font = itemValueFont;
       ctx.fillStyle = valueColor;
+      const maxW = Math.max(150, width - x - 28);
 
       let startY = y;
       if (lineCount === 2) {
@@ -433,7 +447,7 @@ export function renderPanchangamToCanvas(
       }
 
       lines.forEach((lineText, lineIdx) => {
-        ctx.fillText(lineText, x, startY + lineIdx * lineSpacing);
+        drawFittedLine(lineText, x, startY + lineIdx * lineSpacing, effectiveFontSize, maxW);
       });
     }
   });

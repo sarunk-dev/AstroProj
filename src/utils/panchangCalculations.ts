@@ -107,11 +107,12 @@ const DURMUHURTHAM_DAY_PARTS: number[][] = [
   [0, 1]   // Sat
 ];
 
-// Canonical starting Ghatikas (out of 60) for each Nakshatra (0..26), 4-Ghatika span
-const VARJYAM_START_GHATIKAS = [
-  50, 24, 30, 40, 14, 21, 30, 20, 32,
-  30, 20, 18, 21, 20, 14, 14, 10, 14,
-  56, 24, 20, 10, 10, 18, 16, 24, 30
+// Canonical starting Ghatikas (out of 60) for each Nakshatra (0..26), 4-Ghatika span.
+// Moola (index 18) has two classical Varjyam windows: 20 Ghatikas and 56 Ghatikas.
+const VARJYAM_START_GHATIKAS: number[][] = [
+  [50], [24], [30], [40], [14], [21], [30], [20], [32],
+  [30], [20], [18], [21], [20], [14], [14], [10], [14],
+  [20, 56], [24], [20], [10], [10], [18], [16], [24], [30]
 ];
 
 const AMRITA_START_GHATIKAS = [
@@ -129,15 +130,19 @@ function getKaranaName(halfTithiIndex: number): string {
   return MOVABLE_KARANAS[(idx - 1) % 7];
 }
 
-function getTeluguTimeParts(localHours: number): { prefix: string; hhmm: string } {
+function getTeluguTimeParts(
+  localHours: number,
+  forceNextMorningRaTe = false
+): { prefix: string; hhmm: string } {
   const totalMins = Math.round(localHours * 60);
+  const isAfterMidnight = totalMins >= 24 * 60;
   const h24 = ((Math.floor(totalMins / 60) % 24) + 24) % 24;
   const m = ((totalMins % 60) + 60) % 60;
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   const hhmm = `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 
   let prefix: string;
-  if (h24 < 5) {
+  if (h24 < 5 || (forceNextMorningRaTe && isAfterMidnight)) {
     prefix = 'రా.తె.';
   } else if (h24 < 12) {
     prefix = 'ఉ.';
@@ -152,14 +157,18 @@ function getTeluguTimeParts(localHours: number): { prefix: string; hhmm: string 
   return { prefix, hhmm };
 }
 
-export function formatTeluguTime(localHours: number): string {
-  const { prefix, hhmm } = getTeluguTimeParts(localHours);
+export function formatTeluguTime(localHours: number, forceNextMorningRaTe = false): string {
+  const { prefix, hhmm } = getTeluguTimeParts(localHours, forceNextMorningRaTe);
   return `${prefix}${hhmm}`;
 }
 
-export function formatTeluguInterval(startHours: number, endHours: number): string {
-  const start = getTeluguTimeParts(startHours);
-  const end = getTeluguTimeParts(endHours);
+export function formatTeluguInterval(
+  startHours: number,
+  endHours: number,
+  forceNextMorningRaTe = false
+): string {
+  const start = getTeluguTimeParts(startHours, forceNextMorningRaTe);
+  const end = getTeluguTimeParts(endHours, forceNextMorningRaTe);
   return `${start.prefix}${start.hhmm} - ${end.hhmm}`;
 }
 
@@ -278,7 +287,7 @@ export function calculateDailyPanchangam(
       tithiList = [tithiStr1, tithiStr2];
     }
   } else {
-    tithiStr1 = `${TELUGU_TITHIS[tithiIndex]} అహోరాత్రం`;
+    tithiStr1 = `${TELUGU_TITHIS[tithiIndex]} పూర్తిగా`;
   }
   const tithi = tithiList ? tithiList.join(', ') : tithiStr1;
 
@@ -297,7 +306,7 @@ export function calculateDailyPanchangam(
       nakshatramList.push(`${TELUGU_NAKSHATRAS[nextNakIdx]} ${formatTeluguTime(toLocalHours(nakEnd2))} వరకు`);
     }
   } else {
-    nakshatramList.push(`${TELUGU_NAKSHATRAS[nakIndex]} అహోరాత్రం`);
+    nakshatramList.push(`${TELUGU_NAKSHATRAS[nakIndex]} పూర్తిగా`);
   }
   const nakshatram = nakshatramList.join(', ');
 
@@ -315,7 +324,7 @@ export function calculateDailyPanchangam(
       yogamList.push(`${TELUGU_YOGAS[nextYogaIdx]} ${formatTeluguTime(toLocalHours(yogaEnd2))} వరకు`);
     }
   } else {
-    yogamList.push(`${TELUGU_YOGAS[yogaIndex]} అహోరాత్రం`);
+    yogamList.push(`${TELUGU_YOGAS[yogaIndex]} పూర్తిగా`);
   }
   const yogam = yogamList.join(', ');
 
@@ -336,10 +345,10 @@ export function calculateDailyPanchangam(
         karanamList.push(`${getKaranaName(halfTithiIndex3)} ${formatTeluguTime(toLocalHours(karEnd3))} వరకు`);
       }
     } else {
-      karanamList.push(`${getKaranaName(halfTithiIndex2)} అహోరాత్రం`);
+      karanamList.push(`${getKaranaName(halfTithiIndex2)} పూర్తిగా`);
     }
   } else {
-    karanamList.push(`${getKaranaName(halfTithiIndex1)} అహోరాత్రం`);
+    karanamList.push(`${getKaranaName(halfTithiIndex1)} పూర్తిగా`);
   }
   const karanam = karanamList.join(', ');
 
@@ -398,17 +407,19 @@ export function calculateDailyPanchangam(
     const durDays = cand.endJd - cand.startJd;
     const spanDays = (4 / 60) * durDays;
 
-    const vStartJd = cand.startJd + (VARJYAM_START_GHATIKAS[cand.idx] / 60) * durDays;
-    if (vStartJd >= jdSunrise && vStartJd < jdNextSunrise) {
-      varjyamList.push(
-        formatTeluguInterval(toLocalHours(vStartJd), toLocalHours(vStartJd + spanDays))
-      );
+    for (const vGhatika of VARJYAM_START_GHATIKAS[cand.idx]) {
+      const vStartJd = cand.startJd + (vGhatika / 60) * durDays;
+      if (vStartJd >= jdSunrise && vStartJd < jdNextSunrise) {
+        varjyamList.push(
+          formatTeluguInterval(toLocalHours(vStartJd), toLocalHours(vStartJd + spanDays), true)
+        );
+      }
     }
 
     const aStartJd = cand.startJd + (AMRITA_START_GHATIKAS[cand.idx] / 60) * durDays;
     if (aStartJd >= jdSunrise && aStartJd < jdNextSunrise) {
       amritaList.push(
-        formatTeluguInterval(toLocalHours(aStartJd), toLocalHours(aStartJd + spanDays))
+        formatTeluguInterval(toLocalHours(aStartJd), toLocalHours(aStartJd + spanDays), true)
       );
     }
   }

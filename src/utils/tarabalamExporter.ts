@@ -56,6 +56,10 @@ async function ensureTarabalamFontsReady(): Promise<void> {
   await Promise.all([
     document.fonts.load('400 46px "Ramaraja"'),
     document.fonts.load('700 46px "Ramaraja"'),
+    document.fonts.load('700 26px "Priyaanka"'),
+    document.fonts.load('800 28px "Priyaanka"'),
+    document.fonts.load('400 31px "Sree Krushnadevaraya"'),
+    document.fonts.load('700 31px "Sree Krushnadevaraya"'),
     document.fonts.load('700 46px "Ramabhadra"'),
     document.fonts.load('700 32px "Anek Telugu"'),
     document.fonts.load('800 32px "Anek Telugu"'),
@@ -150,7 +154,7 @@ export async function renderTarabalamPosterToCanvas(
   ctx.shadowBlur = 8;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 3;
-  ctx.fillText(`నక్షత్ర బలము  -  ${revDate}`, 1120, 352);
+  ctx.fillText(`మీ నక్షత్ర ఫలములు - ${revDate}`, 1120, 352);
   ctx.restore();
 
   // 3. Panchang Details Strip vertically centered between top divider and table top
@@ -208,13 +212,13 @@ export async function renderTarabalamPosterToCanvas(
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#3f0d0c';
   ctx.font = '800 31px "Anek Telugu", "Noto Sans Telugu", sans-serif';
-  ctx.fillText('మీ జన్మ నక్షత్రము', tableX + colBirthTotalW / 2, headerCenterY);
+  ctx.fillText('చంద్రభం', tableX + colBirthTotalW / 2, headerCenterY);
 
   drawCenteredSegments(
     ctx,
     [
       {
-        text: 'ఈరోజు నక్షత్రం: ',
+        text: 'దిన నక్షత్రం: ',
         color: '#3f0d0c',
         font: '800 29px "Anek Telugu", "Noto Sans Telugu", sans-serif'
       },
@@ -233,7 +237,7 @@ export async function renderTarabalamPosterToCanvas(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#3f0d0c';
   ctx.font = '800 31px "Anek Telugu", "Noto Sans Telugu", sans-serif';
-  ctx.fillText('మీ నక్షత్రమునకు ఫలితాలు...', xTaraEnd + colPhalamW / 2, headerCenterY);
+  ctx.fillText('ప్రభావం', xTaraEnd + colPhalamW / 2, headerCenterY);
 
   // 5. Draw 9 Data Rows
   data.trioRows.forEach((row, idx) => {
@@ -255,19 +259,19 @@ export async function renderTarabalamPosterToCanvas(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#4a0e0e';
-    ctx.font = '800 25.5px "Anek Telugu", "Noto Sans Telugu", sans-serif';
+    ctx.font = '800 25.5px "Priyaanka", "Anek Telugu", "Noto Sans Telugu", sans-serif';
     ctx.fillText(String(row.groupId), tableX + colGroupW / 2, rCenterY);
 
     const naks = [row.nakshatra1, row.nakshatra2, row.nakshatra3];
     ctx.fillStyle = '#111827';
-    ctx.font = '700 25.5px "Anek Telugu", "Noto Sans Telugu", sans-serif';
+    ctx.font = '700 25.5px "Priyaanka", "Anek Telugu", "Noto Sans Telugu", sans-serif';
     naks.forEach((nak, nIdx) => {
       const cx = tableX + colGroupW + nIdx * colNakW + colNakW / 2;
       ctx.fillText(nak.teluguName, cx, rCenterY);
     });
 
     ctx.fillStyle = row.tara.isFavourable ? '#15803d' : '#b91c1c';
-    ctx.font = '800 27.5px "Anek Telugu", "Noto Sans Telugu", sans-serif';
+    ctx.font = '800 27.5px "Priyaanka", "Anek Telugu", "Noto Sans Telugu", sans-serif';
     ctx.fillText(row.tara.teluguName, xBirthEnd + colTaraW / 2, rCenterY);
 
     const phalamParts = row.tara.phalamTelugu.split(',');
@@ -276,13 +280,13 @@ export async function renderTarabalamPosterToCanvas(
       phalamSegments.push({
         text: part,
         color: '#1e3a8a',
-        font: '700 24px "Anek Telugu", "Noto Sans Telugu", sans-serif'
+        font: '700 26px "Priyaanka", "Anek Telugu", "Noto Sans Telugu", sans-serif'
       });
       if (pIdx < phalamParts.length - 1) {
         phalamSegments.push({
           text: ',',
           color: '#800000',
-          font: '800 24px "Anek Telugu", "Noto Sans Telugu", sans-serif'
+          font: '800 26px "Priyaanka", "Anek Telugu", "Noto Sans Telugu", sans-serif'
         });
       }
     });
@@ -292,7 +296,7 @@ export async function renderTarabalamPosterToCanvas(
       phalamSegments,
       xTaraEnd + colPhalamW / 2,
       rCenterY,
-      '700 24px "Anek Telugu", "Noto Sans Telugu", sans-serif',
+      '700 26px "Priyaanka", "Anek Telugu", "Noto Sans Telugu", sans-serif',
       colPhalamW - 28
     );
   });

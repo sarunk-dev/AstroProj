@@ -475,7 +475,7 @@ export const TarabalamPosterView: React.FC<TarabalamPosterViewProps> = ({
               textShadow: '0 2px 4px rgba(20,0,0,0.95), 0 0 10px rgba(255,215,64,0.45)'
             }}
           >
-            నక్షత్ర బలము&nbsp;&nbsp;-&nbsp;&nbsp;{tarabalamData.dateStr.split('-').reverse().join('.')}
+            మీ నక్షత్ర ఫలములు - {tarabalamData.dateStr.split('-').reverse().join('.')}
           </span>
         </div>
 
@@ -532,13 +532,13 @@ export const TarabalamPosterView: React.FC<TarabalamPosterViewProps> = ({
                   className="text-center border-r-2 border-[#14532d] font-extrabold w-[32%] px-1 align-middle"
                   style={{ fontSize: '1.38cqw', paddingTop: '0.32cqw' }}
                 >
-                  మీ జన్మ నక్షత్రము
+                  చంద్రభం
                 </th>
                 <th
                   className="text-center border-r-2 border-[#14532d] font-extrabold whitespace-nowrap w-[28%] px-2 align-middle"
                   style={{ fontSize: '1.30cqw', paddingTop: '0.32cqw' }}
                 >
-                  <span>ఈరోజు నక్షత్రం: </span>
+                  <span>దిన నక్షత్రం: </span>
                   <span style={{ color: '#991b1b' }}>
                     {tarabalamData.dayNakshatra.teluguName} {effectiveEndTime}
                   </span>
@@ -547,11 +547,16 @@ export const TarabalamPosterView: React.FC<TarabalamPosterViewProps> = ({
                   className="text-center font-extrabold w-[40%] px-2 align-middle"
                   style={{ fontSize: '1.38cqw', paddingTop: '0.32cqw' }}
                 >
-                  మీ నక్షత్రమునకు ఫలితాలు...
+                  ప్రభావం
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#7e22ce]/55">
+            <tbody
+              className="divide-y divide-[#7e22ce]/55"
+              style={{
+                fontFamily: "'Priyaanka', 'Anek Telugu', 'Noto Sans Telugu', sans-serif"
+              }}
+            >
               {tarabalamData.trioRows.map((row, rowIdx) => {
                 const isSelectedGroup =
                   userBirthNakshatra &&
@@ -618,7 +623,10 @@ export const TarabalamPosterView: React.FC<TarabalamPosterViewProps> = ({
                     </td>
                     <td
                       className="text-center font-bold text-[#1e3a8a] leading-tight px-2 w-[40%]"
-                      style={{ fontSize: '1.08cqw' }}
+                      style={{
+                        fontSize: '1.17cqw',
+                        fontFamily: "'Priyaanka', 'Anek Telugu', 'Noto Sans Telugu', sans-serif"
+                      }}
                     >
                       {phalamParts.map((part, pIdx) => (
                         <React.Fragment key={pIdx}>

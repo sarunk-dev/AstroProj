@@ -427,10 +427,10 @@ export function renderHorizontalPanchangamToCanvas(
     drawProceduralHorizontalBackground(ctx, width, height);
   }
 
-  // Helper to extract lines for multi-line edge cases
+  // Helper to extract lines for multi-line edge cases (uniformly across all fields including Tithi)
   const getItemLines = (id: string, rawVal: string): string[] => {
-    if (id === 'tithi') {
-      return [rawVal ? rawVal.trim() : ''];
+    if (id === 'tithi' && record.tithiList && record.tithiList.length > 0) {
+      return record.tithiList;
     }
     if (id === 'nakshatram' && record.nakshatramList && record.nakshatramList.length > 0) {
       return record.nakshatramList;
@@ -552,6 +552,32 @@ export function renderHorizontalPanchangamToCanvas(
 
   const userInterSpacing = config.valueLineSpacing !== undefined ? config.valueLineSpacing : 30;
 
+  const getColMaxWidth = (startX: number): number => {
+    const colBoundaries = [490, 950, 1410, 1875];
+    for (const bound of colBoundaries) {
+      if (startX < bound) {
+        return Math.max(140, bound - startX);
+      }
+    }
+    return 280;
+  };
+
+  const drawFittedHorizLine = (
+    text: string,
+    xPos: number,
+    yPos: number,
+    baseSize: number,
+    maxW: number
+  ) => {
+    let size = baseSize;
+    ctx.font = `bold ${size}px 'Noto Sans Telugu', sans-serif`;
+    while (size > 13 && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = `bold ${size}px 'Noto Sans Telugu', sans-serif`;
+    }
+    ctx.fillText(text, xPos, yPos);
+  };
+
   fieldsList.forEach(item => {
     const pos = (config.fieldPositions as any)?.[item.id] || item.defaultPos;
     const x = pos.x;
@@ -577,14 +603,11 @@ export function renderHorizontalPanchangamToCanvas(
       yOffset = 0;
     }
 
-    const itemValueFont = `bold ${effectiveFontSize}px 'Noto Sans Telugu', sans-serif`;
-
     if (showLabels) {
       ctx.font = labelFont;
       ctx.fillStyle = labelColor;
       ctx.fillText(item.label, x, y);
 
-      ctx.font = itemValueFont;
       ctx.fillStyle = valueColor;
 
       if (isHorizontal) {
@@ -592,21 +615,23 @@ export function renderHorizontalPanchangamToCanvas(
         const labelWidth = ctx.measureText(item.label).width;
         const valX = x + labelWidth + spacingX;
         const startY = y + yOffset * 0.5;
+        const maxW = getColMaxWidth(valX);
 
         lines.forEach((lineText, idx) => {
-          ctx.fillText(lineText, valX, startY + idx * lineSpacing);
+          drawFittedHorizLine(lineText, valX, startY + idx * lineSpacing, effectiveFontSize, maxW);
         });
       } else {
         // Stacked Vertical: Label on top, Value underneath with spacingY gap
         const startY = y + spacingY + yOffset;
+        const maxW = getColMaxWidth(x);
         lines.forEach((lineText, idx) => {
-          ctx.fillText(lineText, x, startY + idx * lineSpacing);
+          drawFittedHorizLine(lineText, x, startY + idx * lineSpacing, effectiveFontSize, maxW);
         });
       }
     } else {
       // Value Only (Placed directly on coordinate / underline)
-      ctx.font = itemValueFont;
       ctx.fillStyle = valueColor;
+      const maxW = getColMaxWidth(x);
 
       let startY = y;
       if (lineCount === 2) {
@@ -616,7 +641,7 @@ export function renderHorizontalPanchangamToCanvas(
       }
 
       lines.forEach((lineText, idx) => {
-        ctx.fillText(lineText, x, startY + idx * lineSpacing);
+        drawFittedHorizLine(lineText, x, startY + idx * lineSpacing, effectiveFontSize, maxW);
       });
     }
   });

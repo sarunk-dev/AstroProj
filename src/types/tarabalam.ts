@@ -60,7 +60,7 @@ export interface TarabalamPosterData {
   sunriseTimeStr: string;
   dayNakshatra: NakshatraInfo;
   dayNakshatraPada: number;
-  dayNakshatraEndTimeStr: string; // e.g. "ఉ.10:23 వరకు" or "అహోరాత్రం"
+  dayNakshatraEndTimeStr: string; // e.g. "ఉ.10:23 వరకు" or "పూర్తిగా"
   trioRows: TrioTarabalamRow[];
   all27Rows: TarabalamRow[];
 }
@@ -100,12 +100,12 @@ export const NAKSHATRAS: NakshatraInfo[] = [
 export const TARAS: Record<number, TaraInfo> = {
   1: {
     number: 1,
-    teluguName: 'జన్మ తార',
+    teluguName: 'జన్మతార',
     englishName: 'Janma',
     isFavourable: false,
     classificationTelugu: 'జాగ్రత్త వహించవలసినది',
     classificationEnglish: 'Traditionally treated with caution',
-    phalamTelugu: 'అధిక శ్రమ, అపార్ధాలు, విఘ్నములు, అశాంతి',
+    phalamTelugu: 'కార్యాటంకములు, వ్యయప్రయాసలు, విరోధములు, అధికశ్రమ',
     guidanceTelugu: 'శరీర శ్రమ అధికం, ముఖ్యమైన కార్యములకు మధ్యమ ఫలము',
     colorClass: 'text-amber-500 border-amber-500/30 bg-amber-500/10 dark:text-amber-400',
   },
@@ -116,7 +116,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: true,
     classificationTelugu: 'అనుకూలమైనది',
     classificationEnglish: 'Generally favourable',
-    phalamTelugu: 'ధన ప్రాప్తి, మాట విలువ పెరుగుతుంది, ఆత్మీయులతో కార్యసిద్ధి',
+    phalamTelugu: 'సంపదలు వృద్ధి, అనుభవ యోగ్యత, ప్రయత్నకార్య జయము',
     guidanceTelugu: 'ధన లాభం, నూతన వస్తు సేకరణ, సర్వతోముఖ అభివృద్ధి',
     colorClass: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10 dark:text-emerald-400',
   },
@@ -127,7 +127,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: false,
     classificationTelugu: 'జాగ్రత్త వహించవలసినది',
     classificationEnglish: 'Traditionally treated with caution',
-    phalamTelugu: 'పొరపాట్ల వల్ల ఆపదలు, అకారణ కలహములు, ఆరోగ్య భంగం',
+    phalamTelugu: 'అకారణ కలహములు, ఆరోగ్య భంగం, అనుకోని ఆపదలు, ఆటంకములు',
     guidanceTelugu: 'ప్రయాణాలలో ఆటంకాలు, వివాదాలకు దూరంగా ఉండాలి',
     colorClass: 'text-rose-500 border-rose-500/30 bg-rose-500/10 dark:text-rose-400',
   },
@@ -138,7 +138,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: true,
     classificationTelugu: 'అనుకూలమైనది',
     classificationEnglish: 'Generally favourable',
-    phalamTelugu: 'మనశ్శాంతి, కార్య సాధన, ఆత్మీయుల సహకారం, గౌరవం',
+    phalamTelugu: 'కార్యాలు సానుకూలం, ఆరోగ్యం, మనశ్శాంతి, ఆత్మీయుల సహకారం',
     guidanceTelugu: 'సుఖసంతోషాలు, క్షేమము, పనులన్నీ సులువుగా పూర్తవుతాయి',
     colorClass: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10 dark:text-emerald-400',
   },
@@ -149,7 +149,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: false,
     classificationTelugu: 'జాగ్రత్త వహించవలసినది',
     classificationEnglish: 'Traditionally treated with caution',
-    phalamTelugu: 'కలహం, ఆటంకములు, పని నష్టపోవడం, అనవసర వ్యయములు',
+    phalamTelugu: 'కార్యవిఘ్నాలు, అనుకోని ఆటంకములు, కలహములు, శ్రమ-ఒత్తిడి',
     guidanceTelugu: 'ఎదురుదెబ్బలు, శ్రమ వ్యర్థం, కొత్త పనులు ప్రారంభించరాదు',
     colorClass: 'text-amber-500 border-amber-500/30 bg-amber-500/10 dark:text-amber-400',
   },
@@ -160,7 +160,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: true,
     classificationTelugu: 'అనుకూలమైనది',
     classificationEnglish: 'Generally favourable',
-    phalamTelugu: 'సౌఖ్యం, ఆశించిన ఫలితాలు సాధన, మానసిక ప్రశాంతత',
+    phalamTelugu: 'కార్య సాధన, మానసిక ప్రశాంతత, లాభ సిద్ధి, ఆశించిన ప్రయోజనాలు',
     guidanceTelugu: 'విజయం, సంకల్ప సిద్ధి, మిత్రుల సహకారం',
     colorClass: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10 dark:text-emerald-400',
   },
@@ -171,7 +171,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: false,
     classificationTelugu: 'జాగ్రత్త వహించవలసినది',
     classificationEnglish: 'Traditionally treated with caution',
-    phalamTelugu: 'కలహం, వైరుధ్యం, అపార్ధాలు, ఆకస్మిక ఆపదలు, శ్రమ',
+    phalamTelugu: 'ఆకస్మిక ఆపదలు, అనారోగ్యాలు, కలహాలు, వృధాశ్రమ, చిక్కులు',
     guidanceTelugu: 'ఆపత్కాలము, అశుభ కార్య నివారణ, దైవ ప్రార్థన శ్రేయస్కరం',
     colorClass: 'text-red-500 border-red-500/30 bg-red-500/10 dark:text-red-400',
   },
@@ -182,7 +182,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: true,
     classificationTelugu: 'అనుకూలమైనది',
     classificationEnglish: 'Generally favourable',
-    phalamTelugu: 'ఆత్మీయుల సహకారం, ప్రయోజనసిద్ధి, పనులు నెరవేరడం',
+    phalamTelugu: 'స్నేహవృద్ధి, కార్య జయం, ప్రయోజన సిద్ధి, సౌఖ్యము, ధనలాభం',
     guidanceTelugu: 'స్నేహితుల మద్దతు, మానసిక ఉల్లాసం, శుభ ఫలితాలు',
     colorClass: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10 dark:text-emerald-400',
   },
@@ -193,7 +193,7 @@ export const TARAS: Record<number, TaraInfo> = {
     isFavourable: true,
     classificationTelugu: 'అనుకూలమైనది',
     classificationEnglish: 'Generally favourable',
-    phalamTelugu: 'నూతన పరిచయాలు, ఆర్థిక లాభం, కష్టంమీద ప్రయత్నసిద్ధి',
+    phalamTelugu: 'విశేష మైత్రి వృద్ధి, ఆర్థిక లాభము, కష్టం మీద ప్రయత్న సిద్ధి',
     guidanceTelugu: 'అత్యుత్తమ ఫలితాలు, ఉన్నత వ్యక్తుల పరిచయం, ఆనందం',
     colorClass: 'text-teal-500 border-teal-500/30 bg-teal-500/10 dark:text-teal-400',
   },
